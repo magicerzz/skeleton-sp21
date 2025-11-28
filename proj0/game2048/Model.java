@@ -5,7 +5,8 @@ import java.util.Observable;
 
 
 /** The state of a game of 2048.
- *  @author TODO: YOUR NAME HERE
+ *  @author colour
+ *  TODO: YOUR NAME HERE
  */
 public class Model extends Observable {
     /** Current contents of the board. */
@@ -113,7 +114,40 @@ public class Model extends Observable {
         // TODO: Modify this.board (and perhaps this.score) to account
         // for the tilt to the Side SIDE. If the board changed, set the
         // changed local variable to true.
+        board.setViewingPerspective(side);
+        int size=board.size();
+        boolean [][]markTile=new boolean[size][size];
+        for (int i=size-1;i>=0;i--){
+            for (int j=size-2;j>=0;j--){
+                Tile t=board.tile(i,j);
+                if (t==null){
+                    continue;
+                }
+                int cur=j;
+                while(cur<size-1&&board.tile(i,cur+1)==null ){
+                    cur+=1;
+                }
+                if (cur<size-1){
+                    Tile upTile=board.tile(i,cur+1);
+                    if (upTile!=null&&upTile.value()==t.value()&&!markTile[i][cur+1]){
 
+                        changed = true;
+                        score += t.value() * 2;
+                        markTile[i][cur + 1] = true;
+                        board.move(i, cur + 1, t);
+                        continue;
+
+                    }
+
+                }
+                if (cur!=j){
+                    changed=true;
+                    board.move(i,cur,t);
+                }
+
+            }
+        }
+        board.setViewingPerspective(Side.NORTH);
         checkGameOver();
         if (changed) {
             setChanged();
@@ -138,6 +172,14 @@ public class Model extends Observable {
      * */
     public static boolean emptySpaceExists(Board b) {
         // TODO: Fill in this function.
+        int size=b.size();
+        for (int i=0;i<size;i++){
+            for (int j=0;j<size;j++){
+                if (b.tile(i,j)==null){
+                    return true;
+                }
+            }
+        }
         return false;
     }
 
@@ -148,6 +190,17 @@ public class Model extends Observable {
      */
     public static boolean maxTileExists(Board b) {
         // TODO: Fill in this function.
+        int size=b.size();
+        for (int i=0;i<size;i++){
+            for (int j=0;j<size;j++){
+                if (b.tile(i,j)==null){
+                    continue;
+                }
+                if (b.tile(i,j).value()==MAX_PIECE){
+                    return true;
+                }
+            }
+        }
         return false;
     }
 
@@ -159,6 +212,26 @@ public class Model extends Observable {
      */
     public static boolean atLeastOneMoveExists(Board b) {
         // TODO: Fill in this function.
+        if (emptySpaceExists(b)){
+            return true;
+        }else{
+            int size=b.size();
+            for (int i=0;i<size;i++){
+                for (int j=0;j<size;j++){
+                    int selfValue=b.tile(i,j).value();
+                    if (i!=size-1){
+                        if (selfValue==b.tile(i+1,j).value()){
+                            return true;
+                        }
+                    }
+                    if (j!=size-1) {
+                        if (selfValue==b.tile(i,j+1).value()){
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
         return false;
     }
 
